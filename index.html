@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThoGoa — 2027 Goals</title>
+  <style>
+    :root {
+      --pink: #ff4d94;
+      --pink-soft: #ff85b3;
+      --pink-glow: rgba(255, 77, 148, 0.35);
+      --red: #ff2a2a;
+      --red-glow: rgba(255, 42, 42, 0.45);
+      --radius: 16px;
+      --transition: 0.25s ease;
+    }
+
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #fff5f9;
+      --card: #ffffff;
+      --card-hover: #fff0f6;
+      --text: #111111;
+      --text-muted: #5c5c66;
+      --border: #ffd6e7;
+      --track: #f3e1ea;
+      --shadow: 0 8px 24px rgba(255, 77, 148, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0a0a0d;
+      --bg-secondary: #131318;
+      --card: #18181f;
+      --card-hover: #20202a;
+      --text: #ffffff;
+      --text-muted: #a1a1b0;
+      --border: #2e2230;
+      --track: #2a2430;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* RED ALARM SHAKE */
+    @keyframes alarmPulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--red-glow); border-color: var(--red); }
+      50% { box-shadow: 0 0 28px 6px var(--red-glow); border-color: #ff6b6b; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shake 0.45s ease;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid var(--pink);
+      box-shadow: 0 0 14px var(--pink-glow);
+      background: var(--card);
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-text h1 span {
+      color: var(--pink);
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--pink);
+      color: var(--pink);
+      transform: translateY(-1px);
+    }
+
+    .alarm-test-btn {
+      border-color: rgba(255, 42, 42, 0.45);
+      color: #ff5c5c;
+    }
+
+    .alarm-test-btn:hover {
+      background: rgba(255, 42, 42, 0.12);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* ALARM BANNER */
+    .alarm-banner {
+      display: none;
+      max-width: 1100px;
+      margin: 12px auto 0;
+      background: rgba(255, 42, 42, 0.14);
+      border: 2px solid var(--red);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: alarmPulse 1.4s infinite;
+    }
+
+    .alarm-banner.active {
+      display: flex;
+    }
+
+    .alarm-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ff4d4d;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .alarm-close {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TABS */
+    .tabs-wrapper {
+      max-width: 1100px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      background: var(--card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--pink);
+      border-color: var(--pink-soft);
+    }
+
+    .tab-btn.active {
+      background: var(--pink);
+      color: #ffffff;
+      border-color: var(--pink);
+      box-shadow: 0 4px 14px var(--pink-glow);
+    }
+
+    /* MAIN */
+    main {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h2 {
+      font-size: 1.25rem;
+      color: var(--pink);
+    }
+
+    .section-title p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--pink);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--pink-glow);
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* GOAL GRID */
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .goal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .goal-card:hover {
+      background: var(--card-hover);
+      border-color: var(--pink-soft);
+      transform: translateY(-2px);
+    }
+
+    .goal-card.completed {
+      border-color: var(--pink);
+      background: linear-gradient(145deg, var(--card), rgba(255, 77, 148, 0.1));
+    }
+
+    .goal-card.penalized {
+      border-color: var(--red);
+      box-shadow: 0 0 18px var(--red-glow);
+    }
+
+    .goal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .goal-name {
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .goal-percent {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--pink);
+      background: rgba(255, 77, 148, 0.12);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink), var(--pink-soft));
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 10px var(--pink-glow);
+    }
+
+    .goal-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .goal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .small-btn {
+      flex: 1;
+      background: var(--bg-secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .small-btn:hover {
+      border-color: var(--pink);
+      color: var(--pink);
+    }
+
+    /* DAILY TASKS SECTION */
+    .tasks-panel {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .tasks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tasks-header h3 {
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      transition: var(--transition);
+    }
+
+    .task-item.done {
+      opacity: 0.65;
+      border-color: var(--pink);
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--pink);
+      cursor: pointer;
+    }
+
+    .task-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .task-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .task-boost {
+      color: var(--pink);
+      font-weight: 700;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .delete-task {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+    }
+
+    .delete-task:hover {
+      color: var(--red);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--pink-soft);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h3 {
+      color: var(--pink);
+      margin-bottom: 14px;
+      font-size: 1.15rem;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px var(--pink-glow);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-cancel {
+      background: var(--bg-secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 300;
+    }
+
+    .toast {
+      background: var(--card);
+      border: 1px solid var(--pink);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.25s ease;
+    }
+
+    .toast.error {
+      border-color: var(--red);
+      color: #ff5c5c;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .brand-text p { display: none; }
+      .icon-btn span.label { display: none; }
+      .goals-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <img
+          id="logoImg"
+          class="logo"
+          src="https://drive.google.com/thumbnail?id=1ufQglezIITZsNuuehUR1CgIlcw06YlbT&sz=w512"
+          alt="ThoGoa Logo"
+        />
+        <div class="brand-text">
+          <h1>Tho<span>Goa</span> 🩷</h1>
+          <p>My 2027 Goals & Daily Progress</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn alarm-test-btn" onclick="triggerMissedDayPenalty(true)" title="Simulate/Log a day without achievement">
+          🚨 <span class="label">Missed Day Alarm</span>
+        </button>
+        <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode">
+          ☀️ <span class="label">Theme</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RED ALARM BANNER -->
+    <div id="alarmBanner" class="alarm-banner">
+      <div class="alarm-content">
+        <span>🚨</span>
+        <span id="alarmMessage">RED ALARM: A day passed without achievement! Active goals lost progress.</span>
+      </div>
+      <button class="alarm-close" onclick="dismissAlarm()">OK</button>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs-wrapper">
+    <div class="tabs" id="tabsContainer"></div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <div class="section-header">
+      <div class="section-title">
+        <h2 id="activeAspectTitle">My Research</h2>
+        <p id="activeAspectSummary">0 goals completed</p>
+      </div>
+      <button class="btn-primary" onclick="openTaskModal()">＋ Add Daily Task</button>
+    </div>
+
+    <div class="goals-grid" id="goalsGrid"></div>
+
+    <!-- DAILY TASKS PANEL -->
+    <div class="tasks-panel">
+      <div class="tasks-header">
+        <h3>📋 Today's Tasks <span id="todayDateLabel" style="font-size:0.8rem;color:var(--text-muted);font-weight:500;"></span></h3>
+        <button class="small-btn" style="max-width:140px;" onclick="clearCompletedTasks()">Clear Done</button>
+      </div>
+      <div class="tasks-list" id="tasksList"></div>
+    </div>
+  </main>
+
+  <!-- ADD TASK MODAL -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <h3>＋ Add Daily Task</h3>
+
+      <div class="form-group">
+        <label for="taskAspectSelect">Select Aspect (Tab)</label>
+        <select id="taskAspectSelect" class="form-control" onchange="populateGoalSelect()"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="taskGoalSelect">Select Goal</label>
+        <select id="taskGoalSelect" class="form-control" onchange="updateSuggestedBoost()"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="taskNameInput">Task Description</label>
+        <input type="text" id="taskNameInput" class="form-control" placeholder="e.g., Write 1 page / Study 30 mins" />
+      </div>
+
+      <div class="form-group">
+        <label for="taskBoostInput">Progress Boost (%) when completed</label>
+        <input type="number" id="taskBoostInput" class="form-control" min="1" max="100" step="0.5" value="10" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeTaskModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveNewTask()">Add Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // FALLBACK LOGO IF DRIVE BLOCKS HOTLINK
+    document.getElementById("logoImg").addEventListener("error", function () {
+      this.src = "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <rect width="100" height="100" rx="22" fill="#18181f"/>
+          <circle cx="50" cy="50" r="34" fill="none" stroke="#ff4d94" stroke-width="6"/>
+          <text x="50" y="62" text-anchor="middle" font-size="42" font-weight="bold" fill="#ff4d94" font-family="sans-serif">T</text>
+        </svg>
+      `);
+    });
+
+    // INITIAL 2027 GOALS DATA FROM SCREENSHOTS
+    const DEFAULT_ASPECTS = [
+      {
+        id: "research",
+        name: "My Research",
+        icon: "🔬",
+        goals: [
+          { id: "r1", name: "50 Primary research", targetCount: 50, unit: "papers", progress: 0, count: 0 },
+          { id: "r2", name: "10 narrative Studies", targetCount: 10, unit: "studies", progress: 0, count: 0 },
+          { id: "r3", name: "10 systematic review and meta analysis", targetCount: 10, unit: "reviews", progress: 0, count: 0 }
+        ]
+      },
+      {
+        id: "charity",
+        name: "Charity",
+        icon: "🤝",
+        goals: [
+          { id: "c1", name: "school meals", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "c2", name: "academic scholarships", targetCount: 0, unit: "", progress: 0, count: 0 }
+        ]
+      },
+      {
+        id: "academics",
+        name: "Academics",
+        icon: "🎓",
+        goals: [
+          { id: "a1", name: "Public Health Master", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "a2", name: "Health Management Master", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "a3", name: "Medical Education Master", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "a4", name: "AI and medical innovation", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "a5", name: "Emergency and trauma interventions", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "a6", name: "4 majors", targetCount: 4, unit: "majors", progress: 0, count: 0 }
+        ]
+      },
+      {
+        id: "knowledge",
+        name: "General Knowledge",
+        icon: "📚",
+        goals: [
+          { id: "k1", name: "12 books", targetCount: 12, unit: "books", progress: 0, count: 0 },
+          { id: "k2", name: "French Language B2", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "k3", name: "Writing 40 essays", targetCount: 40, unit: "essays", progress: 0, count: 0 },
+          { id: "k4", name: "lecturing 40 lecture", targetCount: 40, unit: "lectures", progress: 0, count: 0 },
+          { id: "k5", name: "writing 3 books", targetCount: 3, unit: "books", progress: 0, count: 0 }
+        ]
+      },
+      {
+        id: "social",
+        name: "Social Life & Mental Health",
+        icon: "🌸",
+        goals: [
+          { id: "s1", name: "memorize 10 juz’", targetCount: 10, unit: "juz'", progress: 0, count: 0 },
+          { id: "s2", name: "حج ماما وبابا", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "s3", name: "عمرة لي", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "s4", name: "التجهيز لزواجي", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "s5", name: "Favorable BMI", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "s6", name: "40 social events", targetCount: 40, unit: "events", progress: 0, count: 0 },
+          { id: "s7", name: "تعلم صناعة الفخار", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "s8", name: "تعلم الرسم", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "s9", name: "تعلم الرقص الشرقي", targetCount: 0, unit: "", progress: 0, count: 0 }
+        ]
+      },
+      {
+        id: "sustainability",
+        name: "Sustainability",
+        icon: "🌱",
+        goals: [
+          { id: "u1", name: "Malaria program", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "u2", name: "Information governance", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "u3", name: "Infrastructure Rehabilitation", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "u4", name: "HIV program", targetCount: 0, unit: "", progress: 0, count: 0 }
+        ]
+      },
+      {
+        id: "legacy",
+        name: "Legacy",
+        icon: "👑",
+        goals: [
+          { id: "l1", name: "Thoraya Academy", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "l2", name: "Research Book", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "l3", name: "Al-Mutasim Mentorship", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "l4", name: "ThoCal", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "l5", name: "SCSD training center", targetCount: 0, unit: "", progress: 0, count: 0 },
+          { id: "l6", name: "NMBD and my YouTube channel", targetCount: 0, unit: "", progress: 0, count: 0 }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "thogo_2027_data_v1";
+
+    let state = {
+      theme: "dark",
+      activeAspect: "research",
+      lastAchievementDate: null,
+      lastPenaltyDate: null,
+      aspects: DEFAULT_ASPECTS,
+      tasks: []
+    };
+
+    // LOCAL DATE HELPER (YYYY-MM-DD)
+    function getTodayStr() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function daysBetween(dateStr1, dateStr2) {
+      const d1 = new Date(dateStr1 + "T00:00:00");
+      const d2 = new Date(dateStr2 + "T00:00:00");
+      return Math.floor((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    // LOAD / SAVE
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Could not load state", e);
+      }
+      // Check automatic missed day penalty on load
+      checkAutomaticMissedDay();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // THEME
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      const btn = document.getElementById("themeBtn");
+      btn.innerHTML = state.theme === "dark"
+        ? `☀️ <span class="label">Light</span>`
+        : `🌙 <span class="label">Dark</span>`;
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState();
+    }
+
+    // CHECK AUTOMATIC MISSED DAY
+    function checkAutomaticMissedDay() {
+      const today = getTodayStr();
+      if (!state.lastAchievementDate) {
+        state.lastAchievementDate = today;
+        saveState();
+        return;
+      }
+
+      const diff = daysBetween(state.lastAchievementDate, today);
+      // If at least 1 full day passed with no achievement and penalty not yet applied today
+      if (diff >= 1 && state.lastPenaltyDate !== today) {
+        applyPenalty(today, false);
+      }
+    }
+
+    function applyPenalty(todayStr, manual = false) {
+      const penaltyAmount = 5; // 5% decrease per missed day
+      let affectedCount = 0;
+
+      state.aspects.forEach(aspect => {
+        aspect.goals.forEach(goal => {
+          if (goal.progress > 0) {
+            goal.progress = Math.max(0, +(goal.progress - penaltyAmount).toFixed(1));
+            if (goal.targetCount > 0) {
+              goal.count = +(goal.targetCount * (goal.progress / 100)).toFixed(1);
+            }
+            affectedCount++;
+          }
+        });
+      });
+
+      state.lastPenaltyDate = todayStr;
+      state.lastAchievementDate = todayStr; // reset clock after penalty
+      saveState();
+
+      const banner = document.getElementById("alarmBanner");
+      const msg = document.getElementById("alarmMessage");
+      banner.classList.add("active");
+      document.body.classList.add("shake");
+      setTimeout(() => document.body.classList.remove("shake"), 500);
+
+      if (affectedCount > 0) {
+        msg.textContent = `🚨 RED ALARM: Day without achievement! ${affectedCount} active goals decreased by ${penaltyAmount}%.`;
+      } else {
+        msg.textContent = `🚨 RED ALARM: Day without achievement! Complete a task today to keep your streak alive.`;
+      }
+
+      showToast(`🚨 Missed Day Penalty: -${penaltyAmount}% on active goals`, true);
+      renderAll();
+    }
+
+    function triggerMissedDayPenalty(manual = false) {
+      const today = getTodayStr();
+      applyPenalty(today, manual);
+    }
+
+    function dismissAlarm() {
+      document.getElementById("alarmBanner").classList.remove("active");
+    }
+
+    // RENDER TABS
+    function renderTabs() {
+      const container = document.getElementById("tabsContainer");
+      container.innerHTML = "";
+
+      state.aspects.forEach(aspect => {
+        const btn = document.createElement("button");
+        btn.className = `tab-btn ${aspect.id === state.activeAspect ? "active" : ""}`;
+        btn.innerHTML = `<span>${aspect.icon}</span> ${aspect.name}`;
+        btn.onclick = () => {
+          state.activeAspect = aspect.id;
+          saveState();
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // RENDER GOALS FOR ACTIVE TAB
+    function renderGoals() {
+      const aspect = state.aspects.find(a => a.id === state.activeAspect) || state.aspects[0];
+      document.getElementById("activeAspectTitle").textContent = `${aspect.icon} ${aspect.name}`;
+
+      const completed = aspect.goals.filter(g => g.progress >= 100).length;
+      document.getElementById("activeAspectSummary").textContent =
+        `${completed} of ${aspect.goals.length} goals completed in this aspect`;
+
+      const grid = document.getElementById("goalsGrid");
+      grid.innerHTML = "";
+
+      aspect.goals.forEach(goal => {
+        const pct = Math.min(100, Math.max(0, goal.progress));
+        const card = document.createElement("div");
+        card.className = `goal-card ${pct >= 100 ? "completed" : ""}`;
+
+        let countText = "";
+        if (goal.targetCount > 0) {
+          const currentCount = Math.min(goal.targetCount, +(goal.targetCount * (pct / 100)).toFixed(1));
+          countText = `${currentCount} / ${goal.targetCount} ${goal.unit || ""}`;
+        } else {
+          countText = pct >= 100 ? "Achieved! 🩷" : "Milestone Goal";
+        }
+
+        card.innerHTML = `
+          <div class="goal-top">
+            <div class="goal-name" dir="auto">${goal.name}</div>
+            <div class="goal-percent">${pct.toFixed(1)}%</div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="goal-meta">
+            <span>${countText}</span>
+            <span>${pct >= 100 ? "✅ Completed" : "In Progress"}</span>
+          </div>
+
+          <div class="goal-actions">
+            <button class="small-btn" onclick="quickBoost('${aspect.id}', '${goal.id}', 5)">
+              +5%
+            </button>
+            <button class="small-btn" onclick="openTaskModal('${aspect.id}', '${goal.id}')">
+              + Add Task
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // QUICK BOOST (direct progress + logs today achievement)
+    function quickBoost(aspectId, goalId, amount) {
+      const aspect = state.aspects.find(a => a.id === aspectId);
+      if (!aspect) return;
+      const goal = aspect.goals.find(g => g.id === goalId);
+      if (!goal) return;
+
+      goal.progress = Math.min(100, +(goal.progress + amount).toFixed(1));
+      if (goal.targetCount > 0) {
+        goal.count = +(goal.targetCount * (goal.progress / 100)).toFixed(1);
+      }
+
+      state.lastAchievementDate = getTodayStr();
+      dismissAlarm();
+      saveState();
+      renderAll();
+      showToast(`🩷 "${goal.name}" +${amount}%!`);
+    }
+
+    // RENDER DAILY TASKS
+    function renderTasks() {
+      const today = getTodayStr();
+      document.getElementById("todayDateLabel").textContent = `(${today})`;
+
+      const list = document.getElementById("tasksList");
+      list.innerHTML = "";
+
+      // Show today's tasks first, plus any uncompleted tasks
+      const visibleTasks = state.tasks.filter(t => t.date === today || !t.completed);
+
+      if (visibleTasks.length === 0) {
+        list.innerHTML = `<div class="empty-state">No tasks added for today yet. Click "＋ Add Daily Task" to create one and boost your progress!</div>`;
+        return;
+      }
+
+      visibleTasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = `task-item ${task.completed ? "done" : ""}`;
+
+        item.innerHTML = `
+          <div class="task-left">
+            <input
+              type="checkbox"
+              class="task-checkbox"
+              ${task.completed ? "checked" : ""}
+              onchange="toggleTask('${task.id}')"
+            />
+            <div class="task-info">
+              <span class="task-title">${task.title}</span>
+              <span class="task-sub">${task.aspectName} • ${task.goalName} (${task.date})</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="task-boost">+${task.boost}%</span>
+            <button class="delete-task" onclick="deleteTask('${task.id}')" title="Delete">✕</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // ADD TASK MODAL LOGIC
+    function openTaskModal(preselectedAspectId = null, preselectedGoalId = null) {
+      const aspectSelect = document.getElementById("taskAspectSelect");
+      aspectSelect.innerHTML = "";
+
+      state.aspects.forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a.id;
+        opt.textContent = `${a.icon} ${a.name}`;
+        aspectSelect.appendChild(opt);
+      });
+
+      if (preselectedAspectId) {
+        aspectSelect.value = preselectedAspectId;
+      } else {
+        aspectSelect.value = state.activeAspect;
+      }
+
+      populateGoalSelect(preselectedGoalId);
+      document.getElementById("taskNameInput").value = "";
+      document.getElementById("taskModal").classList.add("open");
+      setTimeout(() => document.getElementById("taskNameInput").focus(), 50);
+    }
+
+    function populateGoalSelect(preselectedGoalId = null) {
+      const aspectId = document.getElementById("taskAspectSelect").value;
+      const aspect = state.aspects.find(a => a.id === aspectId);
+      const goalSelect = document.getElementById("taskGoalSelect");
+      goalSelect.innerHTML = "";
+
+      if (!aspect) return;
+
+      aspect.goals.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g.id;
+        opt.textContent = g.name;
+        goalSelect.appendChild(opt);
+      });
+
+      if (preselectedGoalId) {
+        goalSelect.value = preselectedGoalId;
+      }
+
+      updateSuggestedBoost();
+    }
+
+    function updateSuggestedBoost() {
+      const aspectId = document.getElementById("taskAspectSelect").value;
+      const goalId = document.getElementById("taskGoalSelect").value;
+      const aspect = state.aspects.find(a => a.id === aspectId);
+      if (!aspect) return;
+      const goal = aspect.goals.find(g => g.id === goalId);
+      if (!goal) return;
+
+      const boostInput = document.getElementById("taskBoostInput");
+      if (goal.targetCount > 0) {
+        const perUnit = +(100 / goal.targetCount).toFixed(1);
+        boostInput.value = Math.max(1, perUnit);
+      } else {
+        boostInput.value = 10;
+      }
+    }
+
+    function closeTaskModal() {
+      document.getElementById("taskModal").classList.remove("open");
+    }
+
+    function saveNewTask() {
+      const aspectId = document.getElementById("taskAspectSelect").value;
+      const goalId = document.getElementById("taskGoalSelect").value;
+      const title = document.getElementById("taskNameInput").value.trim();
+      const boost = parseFloat(document.getElementById("taskBoostInput").value);
+
+      if (!title) {
+        showToast("Please enter a task description.", true);
+        return;
+      }
+      if (isNaN(boost) || boost <= 0) {
+        showToast("Boost must be a positive number.", true);
+        return;
+      }
+
+      const aspect = state.aspects.find(a => a.id === aspectId);
+      const goal = aspect?.goals.find(g => g.id === goalId);
+      if (!aspect || !goal) return;
+
+      state.tasks.unshift({
+        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date: getTodayStr(),
+        aspectId,
+        aspectName: aspect.name,
+        goalId,
+        goalName: goal.name,
+        title,
+        boost,
+        completed: false
+      });
+
+      saveState();
+      closeTaskModal();
+      renderAll();
+      showToast(`Task added: "${title}" (+${boost}%)`);
+    }
+
+    // TOGGLE TASK COMPLETION
+    function toggleTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const aspect = state.aspects.find(a => a.id === task.aspectId);
+      const goal = aspect?.goals.find(g => g.id === task.goalId);
+      if (!goal) return;
+
+      if (!task.completed) {
+        // Completing task -> increase progress
+        task.completed = true;
+        goal.progress = Math.min(100, +(goal.progress + task.boost).toFixed(1));
+        if (goal.targetCount > 0) {
+          goal.count = +(goal.targetCount * (goal.progress / 100)).toFixed(1);
+        }
+
+        state.lastAchievementDate = getTodayStr();
+        dismissAlarm();
+        showToast(`🩷 Completed! "${goal.name}" +${task.boost}%`);
+      } else {
+        // Unchecking -> revert progress
+        task.completed = false;
+        goal.progress = Math.max(0, +(goal.progress - task.boost).toFixed(1));
+        if (goal.targetCount > 0) {
+          goal.count = +(goal.targetCount * (goal.progress / 100)).toFixed(1);
+        }
+        showToast(`Reverted "${goal.name}" -${task.boost}%`, true);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function deleteTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      // If it was completed, revert its boost
+      if (task.completed) {
+        const aspect = state.aspects.find(a => a.id === task.aspectId);
+        const goal = aspect?.goals.find(g => g.id === task.goalId);
+        if (goal) {
+          goal.progress = Math.max(0, +(goal.progress - task.boost).toFixed(1));
+        }
+      }
+
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      renderAll();
+    }
+
+    function clearCompletedTasks() {
+      state.tasks = state.tasks.filter(t => !t.completed);
+      saveState();
+      renderAll();
+      showToast("Cleared completed tasks.");
+    }
+
+    // TOAST
+    function showToast(message, isError = false) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast ${isError ? "error" : ""}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    // RENDER ALL
+    function renderAll() {
+      renderTabs();
+      renderGoals();
+      renderTasks();
+    }
+
+    // INIT
+    loadState();
+    applyTheme();
+    renderAll();
+
+    // Close modal on background click
+    document.getElementById("taskModal").addEventListener("click", e => {
+      if (e.target.id === "taskModal") closeTaskModal();
+    });
+  </script>
+</body>
+</html>
